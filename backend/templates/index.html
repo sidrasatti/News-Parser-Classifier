@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>News Parser</title>
+
+    <style>
+
+        :root {
+            --background: #f4f6f8;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --secondary-text: #666666;
+            --border: #d1d5db;
+            --search-color: #ffffff;
+            --button-color: #2563eb;
+            --header-color: #1f2937;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+
+        /* ==========================
+           HEADER
+        ========================== */
+
+        header {
+            background: var(--header-color);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 34px;
+        }
+
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+
+        /* ==========================
+           MAIN CONTAINER
+        ========================== */
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+
+        /* ==========================
+           CUSTOMIZE BUTTON
+        ========================== */
+
+        .customize-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+
+        .customize-btn {
+            width: auto;
+            margin: 0;
+            padding: 10px 18px;
+            background: var(--button-color);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+
+        /* ==========================
+           CUSTOMIZE PANEL
+        ========================== */
+
+        .customize-panel {
+            display: none;
+            background: var(--surface);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+
+        .customize-panel.active {
+            display: block;
+        }
+
+
+        .customize-panel h3 {
+            margin-top: 0;
+        }
+
+
+        .customize-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+
+        .color-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--background);
+            border-radius: 8px;
+        }
+
+
+        .color-option input[type="color"] {
+            width: 50px;
+            height: 35px;
+            padding: 2px;
+            border: none;
+            cursor: pointer;
+        }
+
+
+        /* ==========================
+           MODE BUTTONS
+        ========================== */
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+
+        .mode-buttons button {
+            width: auto;
+            margin: 0;
+            padding: 10px 20px;
+        }
+
+
+        .light-mode {
+            background: #eeeeee !important;
+            color: #222 !important;
+        }
+
+
+        .dark-mode-button {
+            background: #111111 !important;
+            color: #ffffff !important;
+        }
+
+
+        .reset-btn {
+            background: #6b7280 !important;
+        }
+
+
+        /* ==========================
+           SEARCH BOX
+        ========================== */
+
+        .search-box {
+            background: var(--surface);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            background: var(--search-color);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            outline: none;
+        }
+
+
+        input:focus,
+        select:focus {
+            border-color: var(--button-color);
+        }
+
+
+        .search-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            background: var(--button-color);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+
+        .search-button:hover {
+            opacity: 0.9;
+        }
+
+
+        /* ==========================
+           CLEAR BUTTON
+        ========================== */
+
+        .clear-button {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 11px;
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+
+        /* ==========================
+           RESULTS
+        ========================== */
+
+        .results {
+            margin-top: 35px;
+        }
+
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+
+        .news-card {
+            background: var(--surface);
+            padding: 22px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+
+        .news-card h3 {
+            margin-top: 0;
+            line-height: 1.4;
+        }
+
+
+        .news-info {
+            color: var(--secondary-text);
+            line-height: 1.9;
+        }
+
+
+        .news-card a {
+            color: var(--button-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+
+        /* ==========================
+           MOBILE
+        ========================== */
+
+        @media (max-width: 700px) {
+
+            header h1 {
+                font-size: 27px;
+            }
+
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .customize-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                display: block;
+            }
+
+            .news-card {
+                padding: 17px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ==========================
+     HEADER
+========================== -->
+
+<header>
+
+    <h1>News Parser</h1>
+
+    <p>
+        Search and discover news from multiple sources
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+    <!-- ==========================
+         CUSTOMIZE BAR
+    ========================== -->
+
+    <div class="customize-bar">
+
+        <button
+            class="customize-btn"
+            onclick="toggleCustomize()"
+        >
+            ⚙ Customize
+        </button>
+
+    </div>
+
+
+    <!-- ==========================
+         CUSTOMIZE PANEL
+    ========================== -->
+
+    <div
+        id="customizePanel"
+        class="customize-panel"
+    >
+
+        <h3>Customize Appearance</h3>
+
+
+        <!-- MODE -->
+
+        <label>
+            Appearance Mode
+        </label>
+
+        <div class="mode-buttons">
+
+            <button
+                class="light-mode"
+                onclick="setLightMode()"
+            >
+                ☀ Light
+            </button>
+
+
+            <button
+                class="dark-mode-button"
+                onclick="setDarkMode()"
+            >
+                🌙 Dark
+            </button>
+
+
+            <button
+                class="reset-btn"
+                onclick="resetTheme()"
+            >
+                Reset
+            </button>
+
+        </div>
+
+
+        <!-- COLORS -->
+
+        <div class="customize-grid">
+
+
+            <div class="color-option">
+
+                <span>
+                    Background Color
+                </span>
+
+                <input
+                    type="color"
+                    id="backgroundColor"
+                    value="#f4f6f8"
+                    onchange="changeColor('background', this.value)"
+                >
+
+            </div>
+
+
+            <div class="color-option">
+
+                <span>
+                    Search Box Color
+                </span>
+
+                <input
+                    type="color"
+                    id="searchColor"
+                    value="#ffffff"
+                    onchange="changeColor('search', this.value)"
+                >
+
+            </div>
+
+
+            <div class="color-option">
+
+                <span>
+                    Button Color
+                </span>
+
+                <input
+                    type="color"
+                    id="buttonColor"
+                    value="#2563eb"
+                    onchange="changeColor('button', this.value)"
+                >
+
+            </div>
+
+
+            <div class="color-option">
+
+                <span>
+                    Header Color
+                </span>
+
+                <input
+                    type="color"
+                    id="headerColor"
+                    value="#1f2937"
+                    onchange="changeColor('header', this.value)"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================
+         SEARCH BOX
+    ========================== -->
+
+    <div class="search-box">
+
+
+        <form
+            action="/news"
+            method="GET"
+        >
+
+
+            <div class="search-grid">
+
+
+                <!-- KEYWORD -->
+
+                <div>
+
+                    <label for="keyword">
+                        Search Keyword
+                    </label>
+
+                    <input
+                        type="text"
+                        id="keyword"
+                        name="keyword"
+                        placeholder="Example: cricket, Pakistan, technology"
+                        value="{{ keyword | default('') }}"
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <div>
+
+                    <label for="category">
+                        Category
+                    </label>
+
+                    <select
+                        id="category"
+                        name="category"
+                    >
+
+                        <option value="">
+                            All Categories
+                        </option>
+
+                        <option value="Politics">
+                            Politics
+                        </option>
+
+                        <option value="Sports">
+                            Sports
+                        </option>
+
+                        <option value="Technology">
+                            Technology
+                        </option>
+
+                        <option value="Business">
+                            Business
+                        </option>
+
+                        <option value="Health">
+                            Health
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- DATE -->
+
+                <div>
+
+                    <label for="date">
+                        Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        value="{{ date | default('') }}"
+                    >
+
+                </div>
+
+
+                <!-- TIME -->
+
+                <div>
+
+                    <label for="time">
+                        Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="time"
+                        name="time"
+                        value="{{ time | default('') }}"
+                    >
+
+                </div>
+
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="search-button"
+            >
+                🔍 Search News
+            </button>
+
+
+            <a
+                href="/"
+                class="clear-button"
+            >
+                Clear Filters
+            </a>
+
+
+        </form>
+
+    </div>
+
+
+    <!-- ==========================
+         NEWS RESULTS
+    ========================== -->
+
+    <div class="results">
+
+
+        <div class="results-header">
+
+            <h2>
+                News Results
+            </h2>
+
+        </div>
+
+
+        {% if message %}
+
+            <p>
+                {{ message }}
+            </p>
+
+        {% endif %}
+
+
+        {% if news %}
+
+
+            {% for item in news %}
+
+
+                <div class="news-card">
+
+
+                    <h3>
+                        {{ item.get("headline", "") }}
+                    </h3>
+
+
+                    <div class="news-info">
+
+                        <strong>
+                            Source:
+                        </strong>
+
+                        {{ item.get("source", "") }}
+
+                        <br>
+
+
+                        <strong>
+                            Category:
+                        </strong>
+
+                        {{ item.get("category", "") }}
+
+                        <br>
+
+
+                        <strong>
+                            Published:
+                        </strong>
+
+                        {{ item.get("published_date", "") }}
+
+                        <br>
+
+
+                        <strong>
+                            Scraped:
+                        </strong>
+
+                        {{ item.get("scraped_at", "") }}
+
+                    </div>
+
+
+                    <br>
+
+
+                    <a
+                        href="{{ item.get('url', '#') }}"
+                        target="_blank"
+                    >
+                        Read Full Article →
+                    </a>
+
+
+                </div>
+
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                No matching news found.
+            </p>
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+    // ==============================
+    // OPEN/CLOSE CUSTOMIZATION
+    // ==============================
+
+    function toggleCustomize() {
+
+        const panel =
+            document.getElementById(
+                "customizePanel"
+            );
+
+        panel.classList.toggle(
+            "active"
+        );
+    }
+
+
+    // ==============================
+    // CHANGE COLORS
+    // ==============================
+
+    function changeColor(
+        variable,
+        value
+    ) {
+
+        const root =
+            document.documentElement;
+
+        if (variable === "background") {
+
+            root.style.setProperty(
+                "--background",
+                value
+            );
+
+            localStorage.setItem(
+                "background",
+                value
+            );
+        }
+
+
+        if (variable === "search") {
+
+            root.style.setProperty(
+                "--search-color",
+                value
+            );
+
+            localStorage.setItem(
+                "search",
+                value
+            );
+        }
+
+
+        if (variable === "button") {
+
+            root.style.setProperty(
+                "--button-color",
+                value
+            );
+
+            localStorage.setItem(
+                "button",
+                value
+            );
+        }
+
+
+        if (variable === "header") {
+
+            root.style.setProperty(
+                "--header-color",
+                value
+            );
+
+            localStorage.setItem(
+                "header",
+                value
+            );
+        }
+    }
+
+
+    // ==============================
+    // LIGHT MODE
+    // ==============================
+
+    function setLightMode() {
+
+        const root =
+            document.documentElement;
+
+        root.style.setProperty(
+            "--background",
+            "#f4f6f8"
+        );
+
+        root.style.setProperty(
+            "--surface",
+            "#ffffff"
+        );
+
+        root.style.setProperty(
+            "--text",
+            "#1f2937"
+        );
+
+        root.style.setProperty(
+            "--secondary-text",
+            "#666666"
+        );
+
+        root.style.setProperty(
+            "--border",
+            "#d1d5db"
+        );
+
+        root.style.setProperty(
+            "--search-color",
+            "#ffffff"
+        );
+
+        root.style.setProperty(
+            "--header-color",
+            "#1f2937"
+        );
+
+        localStorage.setItem(
+            "mode",
+            "light"
+        );
+    }
+
+
+    // ==============================
+    // DARK MODE
+    // ==============================
+
+    function setDarkMode() {
+
+        const root =
+            document.documentElement;
+
+        root.style.setProperty(
+            "--background",
+            "#111111"
+        );
+
+        root.style.setProperty(
+            "--surface",
+            "#1f1f1f"
+        );
+
+        root.style.setProperty(
+            "--text",
+            "#ffffff"
+        );
+
+        root.style.setProperty(
+            "--secondary-text",
+            "#bdbdbd"
+        );
+
+        root.style.setProperty(
+            "--border",
+            "#444444"
+        );
+
+        root.style.setProperty(
+            "--search-color",
+            "#2a2a2a"
+        );
+
+        root.style.setProperty(
+            "--header-color",
+            "#000000"
+        );
+
+        localStorage.setItem(
+            "mode",
+            "dark"
+        );
+    }
+
+
+    // ==============================
+    // RESET
+    // ==============================
+
+    function resetTheme() {
+
+        setLightMode();
+
+        localStorage.removeItem(
+            "background"
+        );
+
+        localStorage.removeItem(
+            "search"
+        );
+
+        localStorage.removeItem(
+            "button"
+        );
+
+        localStorage.removeItem(
+            "header"
+        );
+
+
+        document.getElementById(
+            "backgroundColor"
+        ).value = "#f4f6f8";
+
+
+        document.getElementById(
+            "searchColor"
+        ).value = "#ffffff";
+
+
+        document.getElementById(
+            "buttonColor"
+        ).value = "#2563eb";
+
+
+        document.getElementById(
+            "headerColor"
+        ).value = "#1f2937";
+    }
+
+
+    // ==============================
+    // LOAD SAVED SETTINGS
+    // ==============================
+
+    window.onload = function() {
+
+        const background =
+            localStorage.getItem(
+                "background"
+            );
+
+        const search =
+            localStorage.getItem(
+                "search"
+            );
+
+        const button =
+            localStorage.getItem(
+                "button"
+            );
+
+        const header =
+            localStorage.getItem(
+                "header"
+            );
+
+        const mode =
+            localStorage.getItem(
+                "mode"
+            );
+
+
+        if (mode === "dark") {
+            setDarkMode();
+        }
+        else {
+            setLightMode();
+        }
+
+
+        if (background) {
+            changeColor(
+                "background",
+                background
+            );
+
+            document.getElementById(
+                "backgroundColor"
+            ).value = background;
+        }
+
+
+        if (search) {
+            changeColor(
+                "search",
+                search
+            );
+
+            document.getElementById(
+                "searchColor"
+            ).value = search;
+        }
+
+
+        if (button) {
+            changeColor(
+                "button",
+                button
+            );
+
+            document.getElementById(
+                "buttonColor"
+            ).value = button;
+        }
+
+
+        if (header) {
+            changeColor(
+                "header",
+                header
+            );
+
+            document.getElementById(
+                "headerColor"
+            ).value = header;
+        }
+
+    };
+
+</script>
+
+
+</body>
+
+</html>
